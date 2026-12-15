@@ -93,8 +93,7 @@ function bindEvents() {
           showToast('Spectator data unavailable — try refreshing', 'err');
           return;
         }
-        const spectatorHost = `spectator.${platformId.toLowerCase()}.lol.pvp.net:8080`;
-        const cmd = `if test -d /Applications/League\\ of\\ Legends.app/Contents/LoL/Game/ ; then cd /Applications/League\\ of\\ Legends.app/Contents/LoL/Game/ && chmod +x ./LeagueofLegends.app/Contents/MacOS/LeagueofLegends ; else cd /Applications/League\\ of\\ Legends.app/Contents/LoL/RADS/solutions/lol_game_client_sln/releases/ && cd $(ls -1vr -d */ | head -1) && cd deploy && chmod +x ./LeagueofLegends.app/Contents/MacOS/LeagueofLegends ; fi && riot_launched=true ./LeagueofLegends.app/Contents/MacOS/LeagueofLegends "spectator ${spectatorHost} ${encKey} ${gameId} ${platformId}" "-UseRads" "-GameBaseDir=.."`;
+        const cmd = buildSpectateCommand({ encKey, gameId, platformId });
         navigator.clipboard.writeText(cmd).then(() => {
           showToast('Spectate command copied! Paste in Terminal to watch.', 'ok');
         }).catch(() => {
@@ -738,6 +737,44 @@ function buildOpggUrl(player) {
   const tagLine = String(player?.tagLine || '').trim().replace(/^#/, '');
   if (!platform || !gameName || !tagLine) return '';
   return `https://www.op.gg/summoners/${encodeURIComponent(platform)}/${encodeURIComponent(gameName)}-${encodeURIComponent(tagLine)}`;
+}
+
+// Riot's own spectator server (spectator.<platform>.lol.pvp.net:8080) no longer serves a
+// game client launched from Terminal, so spectate goes through OP.GG's spectator relay.
+// Only the KR host is confirmed; the other subdomains assume OP.GG's region names.
+const OPGG_SPECTATOR_REGION = {
+  kr: 'kr',
+  jp1: 'jp',
+  na1: 'na',
+  euw1: 'euw',
+  eun1: 'eune',
+  oc1: 'oce',
+  br1: 'br',
+  la1: 'lan',
+  la2: 'las',
+  tr1: 'tr',
+  ru: 'ru',
+  me1: 'me',
+  sg2: 'sg',
+  tw2: 'tw',
+  vn2: 'vn',
+  th2: 'th',
+  ph2: 'ph',
+};
+
+function buildSpectateCommand({ encKey, gameId, platformId }) {
+  const platform = String(platformId).toLowerCase();
+  const region = OPGG_SPECTATOR_REGION[platform] || platform;
+  const spectatorHost = `${region}.spectator.proxy.op.gg:80`;
+  const launch = 'riot_launched=true ./LeagueofLegends.app/Contents/MacOS/LeagueofLegends';
+  const args = [
+    `"spectator ${spectatorHost} ${encKey} ${gameId} ${platformId}"`,
+    '"-UseRads"',
+    '"-GameBaseDir=.."',
+    `"-SpectatorKey=${encKey}"`,
+    `"-TargetPuuid=opgg-live-${gameId}"`,
+  ].join(' ');
+  return `if test -d /Applications/League\\ of\\ Legends.app/Contents/LoL/Game/ ; then cd /Applications/League\\ of\\ Legends.app/Contents/LoL/Game/ && chmod +x ./LeagueofLegends.app/Contents/MacOS/LeagueofLegends ; else cd /Applications/League\\ of\\ Legends.app/Contents/LoL/RADS/solutions/lol_game_client_sln/releases/ && cd $(ls -1vr -d */ | head -1) && cd deploy && chmod +x ./LeagueofLegends.app/Contents/MacOS/LeagueofLegends ; fi && ${launch} ${args}`;
 }
 
 function applyTheme(themeId) {
