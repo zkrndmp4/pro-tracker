@@ -1,0 +1,56 @@
+{
+  "name": "riot-api-pro-tracker",
+  "version": "0.1.0",
+  "description": "LoL tracker using Riot API (no scraping)",
+  "author": "랜덤제카영상계 (@zkrandommp4)",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --mac zip --arm64 --publish never"
+  },
+  "build": {
+    "appId": "com.zkrandommp4.protracker.apibased",
+    "productName": "Pro-Tracker (API-based)",
+    "asar": true,
+    "files": [
+      "main.js",
+      "preload.js",
+      "src/**/*",
+      "package.json"
+    ],
+    "directories": {
+      "output": "release"
+    },
+    "mac": {
+      "icon": "build-resources/icon-1024.png",
+      "category": "public.app-category.utilities",
+      "target": [
+        {
+          "target": "zip",
+          "arch": [
+            "arm64"
+          ]
+        }
+      ]
+    },
+    "win": {
+      "icon": "build-resources/icon-1024.png",
+      "target": [
+        {
+          "target": "zip",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    }
+  },
+  "dependencies": {
+    "axios": "^1.7.7",
+    "electron-store": "^8.1.0"
+  },
+  "devDependencies": {
+    "electron": "^28.3.3",
+    "electron-builder": "^24.13.3"
+  }
+}

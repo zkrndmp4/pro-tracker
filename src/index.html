@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pro-Tracker (API-based)</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div>
+        <h1>Pro-Tracker (API-based)</h1>
+        <p class="author">Author: 랜덤제카영상계 (@zkrandommp4)</p>
+      </div>
+      <button class="btn btn-ghost" id="btn-refresh-all">Refresh All</button>
+    </header>
+
+    <nav class="tab-nav">
+      <button class="tab-btn is-active" data-tab="dashboard">Dashboard</button>
+      <button class="tab-btn" data-tab="notifications">Noficiations</button>
+      <button class="tab-btn" data-tab="players">Pro Lists</button>
+      <button class="tab-btn" data-tab="api">Settings</button>
+    </nav>
+
+    <main class="tab-pages">
+      <section class="tab-page is-active" id="tab-dashboard">
+        <section class="card live-focus-card">
+          <div class="section-head">
+            <h2>Live</h2>
+            <span class="badge badge-live" id="live-players-count">0</span>
+          </div>
+          <div id="dashboard-live-list" class="players-list"></div>
+        </section>
+
+        <section class="card">
+          <div class="section-head">
+            <h2>Idle</h2>
+            <span class="badge" id="idle-players-count">0</span>
+          </div>
+          <div id="dashboard-idle-list" class="players-list"></div>
+        </section>
+      </section>
+
+      <section class="tab-page" id="tab-notifications">
+        <section class="card">
+          <div class="section-head">
+            <h2>Notifications</h2>
+            <button class="btn btn-ghost" id="btn-clear-notifications">Clear</button>
+          </div>
+          <div id="notifications-list" class="notifications-list"></div>
+        </section>
+      </section>
+
+      <section class="tab-page" id="tab-players">
+        <div class="grid-2">
+          <section class="card">
+            <h2>Add Player</h2>
+            <div class="field">
+              <label for="input-player-name">Player Name</label>
+              <input id="input-player-name" type="text" placeholder="Gumayusi" />
+            </div>
+            <div class="field">
+              <label for="input-game-name">Game ID</label>
+              <input id="input-game-name" type="text" placeholder="HLE Gumayusi" />
+            </div>
+            <div class="field">
+              <label for="input-tag-line">Tag Line</label>
+              <input id="input-tag-line" type="text" placeholder="0298" />
+            </div>
+            <div class="field">
+              <label for="input-platform">Platform</label>
+              <select id="input-platform"></select>
+            </div>
+            <div class="row">
+              <button class="btn btn-primary" id="btn-add-player">Add Player</button>
+              <span class="error" id="add-player-error"></span>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="section-head">
+              <h2>Pro Lists Manage</h2>
+              <span class="badge" id="manage-players-count">0</span>
+            </div>
+            <div id="manage-players-list" class="players-list"></div>
+          </section>
+        </div>
+      </section>
+
+      <section class="tab-page" id="tab-api">
+        <section class="card">
+          <h2>Settings</h2>
+          <div class="field">
+            <label for="api-key-input">Riot API Key</label>
+            <input id="api-key-input" type="password" placeholder="RGAPI-..." />
+            <p class="hint">키는 로컬에 저장됩니다. 개발 키는 24시간마다 만료될 수 있습니다.</p>
+            <p class="hint">
+              API 키가 없으신가요?
+              <button class="btn-link" id="btn-open-riot-dev">developer.riotgames.com/apis</button>
+              에서 발급받으세요.
+            </p>
+          </div>
+          <div class="row">
+            <button class="btn btn-primary" id="btn-save-api-key">Save API Key</button>
+          </div>
+
+          <div class="field">
+            <label for="refresh-rate-input">Polling Interval (sec)</label>
+            <input id="refresh-rate-input" type="number" min="20" max="3600" value="60" />
+          </div>
+          <div class="row">
+            <button class="btn btn-primary" id="btn-save-refresh-rate">Save Interval</button>
+          </div>
+
+          <div class="field">
+            <label for="theme-select">App Theme Color</label>
+            <select id="theme-select"></select>
+          </div>
+          <div class="row">
+            <button class="btn btn-primary" id="btn-save-theme">Save Theme</button>
+          </div>
+
+          <div class="field">
+            <label for="menu-bar-mode-select">macOS Menu Bar Mode</label>
+            <select id="menu-bar-mode-select">
+              <option value="always">Always show menu bar icon</option>
+              <option value="in-game-only">Show only while players are in game</option>
+            </select>
+            <p class="hint">macOS에서만 적용됩니다.</p>
+          </div>
+          <div class="row">
+            <button class="btn btn-primary" id="btn-save-menu-bar-mode">Save Menu Bar Mode</button>
+          </div>
+
+          <div class="field">
+            <label for="ntfy-topic-input">핸드폰 알림 Topic (ntfy.sh)</label>
+            <input id="ntfy-topic-input" type="text" placeholder="my-unique-topic-123" />
+            <p class="hint">ntfy 앱 설치 후 동일한 topic을 구독하면 핸드폰으로 알림이 전송됩니다. 비워두면 비활성화됩니다.</p>
+          </div>
+          <div class="row">
+            <label class="checkbox-label">
+              <input id="ntfy-enabled-checkbox" type="checkbox" />
+              핸드폰 알림 활성화
+            </label>
+            <button class="btn btn-primary" id="btn-save-ntfy">Save</button>
+            <button class="btn btn-ghost" id="btn-test-ntfy">테스트 알림 보내기</button>
+          </div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast-root" class="toast-root"></div>
+  <script src="renderer.js"></script>
+</body>
+</html>
